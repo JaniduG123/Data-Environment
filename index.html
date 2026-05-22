@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Environment</title>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: sans-serif; padding: 40px; text-align: center; }
+        .dropzone { border: 3px dashed #334155; padding: 60px; border-radius: 12px; background: #1e293b; cursor: pointer; display: inline-block; width: 80%; }
+        .progress-bar { width: 0%; height: 8px; background: #38bdf8; border-radius: 4px; margin-top: 20px; transition: width 0.3s; }
+        .terminal { background: #020617; color: #4ade80; padding: 20px; border-radius: 8px; text-align: left; max-width: 80%; margin: 20px auto; font-family: monospace; height: 150px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <h2>Data Environment Sync Pipeline</h2>
+    <div class="dropzone" id="dropzone">
+        <h3>Drag and Drop Folder / Click to Select</h3>
+    </div>
+    <input type="file" id="fileInput" multiple webkitdirectory directory style="display:none;">
+
+    <div style="width: 80%; margin: auto; background: #334155; border-radius: 4px; margin-top: 20px;">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="terminal" id="terminal">> Standing by...</div>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const progressBar = document.getElementById('progressBar');
+        const terminal = document.getElementById('terminal');
+
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => handleUpload(e.target.files));
+
+        async function handleUpload(files) {
+            progressBar.style.width = '60%';
+            terminal.innerHTML += "<br>> Processing payload structural indexes...";
+
+            const formData = new FormData();
+            for(let i=0; i<files.length; i++) {
+                formData.append('files', files[i]);
+            }
+
+            try {
+                // ⚡ PORT 5000 FIXED PERMANENT
+                const res = await fetch('http://localhost:5000/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if(data.success) {
+                    progressBar.style.width = '100%';
+                    terminal.innerHTML += "<br>> Sync pipeline 100% complete!";
+                    terminal.innerHTML += `<br>> ${data.gitLog}`;
+                } else {
+                    terminal.innerHTML += "<br>> Server side compilation error.";
+                }
+            } catch (err) {
+                terminal.innerHTML += "<br>> Connection breakdown: " + err.message;
+            }
+        }
+    </script>
+</body>
+</html>
